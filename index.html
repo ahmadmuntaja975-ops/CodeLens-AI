@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodeLens AI</title>
+<style>
+:root{--ink:#56315d;--soft:#ecc5a6;--bg:#f7ebde}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{width:min(1160px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:20px 0;border-bottom:1px solid;color:var(--ink)}header b{font-size:22px;letter-spacing:-1px}header b:before{content:'⌘';margin-right:10px}footer{border-top:1px solid;border-bottom:none;margin:50px 0;font-size:14px}a{color:inherit}.hero{position:relative;padding:44px 0 36px;overflow:hidden}.hero svg{position:absolute;right:0;top:10%;height:80%;max-width:26%;animation:drift 7s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(6px) rotate(4deg)}}h1,h2,h3,p{margin:0 0 12px}h1{font:normal clamp(40px,5vw,72px)/1.06 Georgia;letter-spacing:-.045em;max-width:78%}.hero p{max-width:70%}h2{letter-spacing:-.04em;font-size:23px}h3{font-size:17px;margin-top:20px}.grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:20px;align-items:start}section,dialog{background:color-mix(in srgb,var(--bg),var(--soft) 22%);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:23px;padding:clamp(16px,2vw,28px);min-width:0;overflow-wrap:anywhere}section+section{background:color-mix(in srgb,var(--bg),var(--soft) 8%)}dialog{color:inherit;max-width:min(520px,92%)}dialog::backdrop{background:#3720326b}input,textarea,select,button{font:inherit;color:inherit;border:1px solid;border-radius:10px;background:var(--bg);padding:10px 12px;max-width:100%}input:not([type=checkbox]),textarea,select{width:100%}textarea,pre,code{font:14px/1.55 ui-monospace,monospace;tab-size:4}textarea{resize:vertical}label{font-weight:600;font-size:14px;display:block;margin:14px 0 6px}button{cursor:pointer;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;border-color:var(--ink)}button.alt,header button{background:transparent;color:var(--ink)}button:hover{box-shadow:0 3px 0 var(--soft);transform:translateY(-1px)}button:disabled{opacity:.6;cursor:wait}small{font-size:14px}.metrics{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.stat{background:var(--soft);padding:14px;border-radius:14px;flex:1;min-width:100px}.stat strong{display:block;font:32px Georgia}.scroll{overflow:auto;max-height:350px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{padding:9px;border-bottom:1px solid #78447030;vertical-align:top}pre{background:var(--soft);border-radius:14px;padding:14px;white-space:pre-wrap;max-height:390px;overflow:auto}summary{cursor:pointer;font-weight:600;margin:12px 0}#msg:not(:empty){padding:12px;background:var(--soft);margin-bottom:14px;border-radius:12px}.bar{height:9px;border-radius:10px;background:var(--soft);margin:5px 0 12px}.bar i{background:var(--ink);display:block;height:100%;border-radius:inherit}iframe{width:100%;border:none;height:260px}progress{accent-color:var(--ink);width:100%}@media(max-width:780px){.grid{grid-template-columns:1fr}.hero svg{display:none}.hero p,h1{max-width:100%}.hero{padding:26px 0}footer{margin:28px 0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><header><b>CodeLens AI</b><button onclick="$('guide').showModal()">How it works</button></header>
+<div class="hero"><h1>Review Python code</h1><p>Read source, inspect findings and export a review with tests.</p><svg viewBox="0 0 220 130" aria-hidden="true"><g stroke="currentColor" stroke-width="1.4" fill="var(--soft)"><rect x="15" y="12" width="109" height="76" rx="13"/><rect x="24" y="16" width="109" height="76" rx="13"/><rect x="33" y="20" width="109" height="76" rx="13"/><rect x="42" y="24" width="109" height="76" rx="13"/><rect x="51" y="28" width="109" height="76" rx="13"/><rect x="60" y="32" width="109" height="76" rx="13"/><rect x="69" y="36" width="109" height="76" rx="13"/><rect x="78" y="40" width="109" height="76" rx="13"/><rect x="87" y="44" width="109" height="76" rx="13"/><rect x="96" y="48" width="109" height="76" rx="13"/><path d="M143 72l-14 12 14 12m26-24 14 12-14 12m-10-28-7 31" fill="none" stroke-width="4"/></g></svg></div>
+<div id="msg" role="status"></div><div class="grid"><section><h2>Source editor</h2>
+<label for="repo">Public GitHub repository URL</label><input type="url" id="repo" placeholder="https://github.com/owner/repo">
+<div class="row" style="margin-top:12px"><button onclick="lookup()">List Python files</button><button class="alt" onclick="example()">Load sample</button></div>
+<div id="picker" hidden><label for="paths">Repository file</label><select id="paths"></select><button onclick="fetchCode()">Open file</button></div>
+<label for="file">Or choose a local Python file</label><input id="file" type="file" accept=".py">
+<label for="code">Python source</label><textarea id="code" spellcheck="false" rows="16"></textarea>
+<div class="row"><button onclick="review()">Review code</button><small>Static analysis only</small></div></section>
+<section><h2>Review report</h2><div id="out"></div></section>
+</div>
+<footer><span>Ahmad Muntaja Zubair</span><a href="https://github.com/ahmadmuntaja975-ops/CodeLens-AI">Source on GitHub</a></footer>
+<dialog id="guide"><h2>CodeLens AI</h2><p>Paste Python, choose a local .py file or enter a public github.com repository URL. The GitHub API has anonymous request limits. Browser rules are heuristic and may miss issues or flag harmless patterns. For syntax-aware checks run python review.py path/to/file.py with Python 3.10+. Review generated smoke-test inputs before running them on trusted code. No source is executed by this app.</p><button onclick="$('guide').close()">Close</button></dialog></main>
+<script>
+const $=id=>document.getElementById(id)
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function stats(obj){return '<div class="metrics">'+Object.entries(obj).map(([k,v])=>'<div class="stat"><strong>'+esc(v)+'</strong>'+esc(k)+'</div>').join('')+'</div>'}
+function table(rows){return '<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map(x=>i?'<td>'+esc(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table></div>'}
+function save(name,text){
+ const a=document.createElement('a')
+ a.download=name;a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function notice(s=''){$('msg').textContent=s}
+
+function analyze(source){
+ const lines=source.split(/\r?\n/),issues=[],functions=[]
+ const add=(i,title,hint)=>issues.push({line:i+1,title,hint})
+ const rules=[
+ [/^\s*except\s*:/,'Bare exception','Catch the expected exception type so unexpected failures surface.'],
+ [/\b(?:if|elif|while)\b.*(?:==|!=)\s*None\b/,'None comparison','Use is None or is not None.'],
+ [/\bprint\s*\(/,'Console output','Consider a logger if this is library code.'],
+ [/\breturn\s+(?:\w+\.)?(?:append|sort|reverse|extend)\s*\(/,'In-place operation','These list methods return None. Return the list on the next line.'],
+ [/^\s*def\s+\w+\s*\([^)]*=\s*(?:\[|\{|set\s*\()/,'Mutable default','Use None and create a fresh collection inside the function.'],
+ [/^\s*from\s+\S+\s+import\s+\*/,'Wildcard import','Import the names you use explicitly.'],
+ [/\b(?:if|while)\s+\w+\s*==\s*True\s*:/,'Boolean comparison','Use the condition directly if it is already Boolean.']
+ ]
+ lines.forEach((raw,i)=>{
+  const s=raw.replace(/"[^"]*"|'[^']*'/g,'STR').split('#')[0]
+  if(!s.trim())return
+  rules.forEach(([re,t,h])=>{if(re.test(s))add(i,t,h)})
+  const m=raw.match(/^(async\s+)?def\s+(\w+)\s*\(([^)]*)\)/)
+  if(m){
+   const doc=(lines[i+1]||'').trim().match(/^(?:"""|''')(.*?)(?:"""|'''|$)/)
+   if(!doc)add(i,'Missing documentation','Document inputs, return value and edge cases for '+m[2]+'.')
+   functions.push({name:m[2],args:m[3],doc:doc?.[1]||'Documentation pending',async:!!m[1],line:i+1})
+  }
+ })
+ return {issues,functions,lines:lines.length}
+}
+function scaffold(fns){
+ return 'import unittest\nimport subject\n\nclass TestSubject(unittest.TestCase):\n'+(fns.map((f,i)=>{
+  const simple=!f.async&&/^\s*(?:\w+\s*(?:,\s*\w+\s*)*)?$/.test(f.args)
+  const args=f.args.trim()?f.args.split(',').map(()=>1).join(', '):''
+  return '    def test_'+f.name+'_'+i+'(self):\n'+(simple?'        # Replace sample inputs and add an expected value assertion.\n        subject.'+f.name+'('+args+')\n':'        self.skipTest("Supply a fixture for '+f.name+'")\n')
+ }).join('\n')||'    pass\n')+'\nif __name__ == "__main__":\n    unittest.main()\n'
+}
+// UI start
+let md='',tests='',base='',items=[]
+function example(){
+ $('code').value='def collect(item, items=[]):\n    return items.append(item)\n\ndef divide(a, b):\n    try:\n        return a / b\n    except:\n        return None'
+ review()
+}
+function review(){
+ const src=$('code').value;notice()
+ if(!src.trim()){notice('Enter some Python code first.');$('out').innerHTML='';return}
+ const {issues,functions,lines}=analyze(src)
+ tests=scaffold(functions)
+ md='# Python review\n\n'+issues.map(x=>'- Line '+x.line+' — '+x.title+'. '+x.hint).join('\n')+'\n\n## Functions\n'+functions.map(f=>'- '+f.name+'('+f.args+') — '+f.doc).join('\n')
+ $('out').innerHTML=stats({Lines:lines,Functions:functions.length,Findings:issues.length})+'<p>Rule matches need human review. Use the included Python CLI for AST checks.</p>'+issues.map(x=>'<details open><summary>Line '+x.line+' · '+esc(x.title)+'</summary><p>'+esc(x.hint)+'</p><pre>'+esc(src.split('\n')[x.line-1])+'</pre></details>').join('')+'<h3>Function reference</h3>'+table([['Signature','Docstring'],...functions.map(f=>[f.name+'('+f.args+')',f.doc])])+'<details><summary>Generated smoke tests</summary><p>Review sample inputs and add assertions. Save trusted source as subject.py first.</p><pre>'+esc(tests)+'</pre></details><div class="row"><button id="md">Export review</button><button class="alt" id="tests">Export tests</button></div>'
+ $('md').onclick=()=>save('review.md',md);$('tests').onclick=()=>save('test_subject.py',tests)
+}
+async function api(url){
+ const r=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(15000)})
+ if(!r.ok)throw Error('GitHub returned '+r.status+'. Check the repository or use a local file.')
+ return r.json()
+}
+async function lookup(){
+ $('picker').hidden=true
+ try{
+  const match=$('repo').value.trim().match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/)
+  if(!match)throw Error('Use the root URL of a public GitHub repository.')
+  notice('Reading the default branch…')
+  base='https://api.github.com/repos/'+match[1]+'/'+match[2].replace(/\.git$/,'')
+  const data=await api(base+'/git/trees/HEAD?recursive=1')
+  items=data.tree.filter(f=>f.type==='blob'&&f.path.endsWith('.py')&&f.size<300000)
+  if(!items.length)throw Error('No Python files under 300 KB found.')
+  $('paths').innerHTML=items.map((f,i)=>'<option value="'+i+'">'+esc(f.path)+'</option>').join('')
+  $('picker').hidden=false;notice(items.length+' Python files found.'+(data.truncated?' Partial tree.':''))
+ }catch(e){notice(e.message)}
+}
+async function fetchCode(){
+ try{
+  const b=await api(base+'/git/blobs/'+items[+$('paths').value].sha)
+  $('code').value=new TextDecoder().decode(Uint8Array.from(atob(b.content),x=>x.charCodeAt(0)));review()
+ }catch(e){notice(e.message)}
+}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>300000)return notice('Choose a file under 300 KB.');$('code').value=await f.text();review()}
+$('code').oninput=()=>{$('out').textContent='Review the edited source to refresh results.'}
+example()
+
+</script></html>
